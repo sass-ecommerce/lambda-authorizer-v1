@@ -18,9 +18,10 @@ module "lambda" {
   # Solo valida el JWT: descarga el JWKS público de Cognito y no necesita
   # permisos adicionales en el rol compartido.
   environment_variables = {
-    STAGE                = var.stage
-    COGNITO_USER_POOL_ID = var.cognito_user_pool_id
-    COGNITO_CLIENT_ID    = var.cognito_app_client_id
+    STAGE                 = var.stage
+    COGNITO_USER_POOL_ID  = var.cognito_user_pool_id
+    COGNITO_CLIENT_ID     = var.cognito_app_client_id
+    COGNITO_WEB_CLIENT_ID = var.cognito_web_client_id
   }
 
   tags = var.tags

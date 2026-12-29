@@ -84,7 +84,7 @@ describe('authorizer', () => {
     expect(logged).not.toContain('secret.jwt.token');
   });
 
-  it('crea el verificador para access tokens del app client configurado', async () => {
+  it('crea el verificador para access tokens de la app y del panel web', async () => {
     verify.mockResolvedValue({ sub: 'sub-1' });
 
     await authorizer(event('Bearer valid.jwt.token'));
@@ -92,8 +92,23 @@ describe('authorizer', () => {
     expect(CognitoJwtVerifier.create).toHaveBeenCalledWith({
       userPoolId: 'us-east-1_TestPool1',
       tokenUse: 'access',
-      clientId: 'test-client-id',
+      clientId: ['test-client-id', 'test-web-client-id'],
     });
+  });
+
+  it('sin COGNITO_WEB_CLIENT_ID acepta solo los tokens de la app', () => {
+    const webClientId = process.env.COGNITO_WEB_CLIENT_ID;
+    delete process.env.COGNITO_WEB_CLIENT_ID;
+    try {
+      jest.isolateModules(() => {
+        const { authorizerConfig } = jest.requireActual<
+          typeof import('../../src/authorizer/authorizer.config')
+        >('../../src/authorizer/authorizer.config');
+        expect(authorizerConfig.clientIds).toEqual(['test-client-id']);
+      });
+    } finally {
+      process.env.COGNITO_WEB_CLIENT_ID = webClientId;
+    }
   });
 });
 

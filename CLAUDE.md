@@ -6,7 +6,7 @@ Guía para Claude Code (claude.ai/code) al trabajar en este repositorio.
 
 Lambda authorizer (tipo TOKEN) compartido por las APIs REST de las Lambdas (`lambda-storage-v1`, `lambda-categories-v1`, ...). Reemplaza la validación del JWT que hacía cada Lambda (y `CognitoJwtStrategy` en Nest).
 
-- Lee `Authorization: Bearer <accessToken>` y valida con `aws-jwt-verify`: firma, issuer, expiración, `token_use=access` y `client_id`. **No exige scope**: el login con email (SRP) y con Google (OAuth) traen scopes distintos.
+- Lee `Authorization: Bearer <accessToken>` y valida con `aws-jwt-verify`: firma, issuer, expiración, `token_use=access` y `client_id` (app móvil o panel web, un app client cada uno en el mismo user pool). **No exige scope**: el login con email (SRP) y con Google (OAuth) traen scopes distintos.
 - Si es válido devuelve `Allow` sobre **toda la API del stage** (`<apiArn>/<stage>/*`) y el contexto `{ sub, userId, tenantId }`. Las Lambdas de negocio lo leen en `event.requestContext.authorizer`.
 - Si no, lanza `Error('Unauthorized')`: API Gateway responde 401 (gateway response `UNAUTHORIZED`).
 
@@ -16,7 +16,7 @@ Lambda authorizer (tipo TOKEN) compartido por las APIs REST de las Lambdas (`lam
 - **Contexto solo con string/number/boolean**: API Gateway rechaza `null`, objetos y arrays. Los opcionales (`userId`, `tenantId`) van como `''`.
 - El mensaje de error debe ser exactamente `Unauthorized` (cualquier otro produce 500).
 - Solo autentica. Si una ruta exige tienda (`tenantId`), lo decide la Lambda de negocio.
-- `userId` y `tenantId` salen de los claims `id` y `tenantId` que agrega el trigger pre-token (`lambda-cognito-triggers-v1`). Son confiables porque el app client de Cognito no permite que el usuario escriba `custom:id` ni `custom:tenantId` (`write_attributes` en `ctv-infraestructura-aws`).
+- `userId` y `tenantId` salen de los claims `id` y `tenantId` que agrega el trigger pre-token (`lambda-cognito-triggers-v1`). Son confiables porque los app clients de Cognito no permiten que el usuario escriba `custom:id` ni `custom:tenantId` (`write_attributes` en `ctv-infraestructura-aws`).
 - Nunca registrar el token.
 
 ## Comandos
@@ -25,7 +25,7 @@ Lambda authorizer (tipo TOKEN) compartido por las APIs REST de las Lambdas (`lam
 
 ## Infraestructura
 
-- `terraform/`: Lambda `ctv-lambda-authorizer-<env>-01` (módulo `ctv-infraestructura-aws/modules/lambda`) con el rol compartido. Lee de SSM el rol, el user pool y el app client.
+- `terraform/`: Lambda `ctv-lambda-authorizer-<env>-01` (módulo `ctv-infraestructura-aws/modules/lambda`) con el rol compartido. Lee de SSM el rol, el user pool y los dos app clients (app y web).
 - Publica su ARN en SSM: `/<env>/ctv/lambda/authorizer-arn`.
 - State: `ctv-terraform-state-<env>`, key `lambdas/authorizer/<env>/terraform.tfstate`. El workflow despliega `develop` → dev, `staging` → staging, `main` → prod.
 

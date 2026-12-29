@@ -15,7 +15,7 @@ const createVerifier = () =>
   CognitoJwtVerifier.create({
     userPoolId: authorizerConfig.userPoolId,
     tokenUse: 'access',
-    clientId: authorizerConfig.clientId,
+    clientId: authorizerConfig.clientIds,
   });
 
 // Se crea una vez por contenedor: el JWKS queda en caché entre invocaciones.
