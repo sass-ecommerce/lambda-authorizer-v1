@@ -18,6 +18,10 @@ variable "cognito_app_client_id" {
   type = string
 }
 
+variable "cognito_web_client_id" {
+  type = string
+}
+
 variable "tags" {
   type    = map(string)
   default = {}

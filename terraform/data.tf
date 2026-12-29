@@ -11,3 +11,7 @@ data "aws_ssm_parameter" "cognito_user_pool_id" {
 data "aws_ssm_parameter" "cognito_app_client_id" {
   name = "/${local.stage}/${local.project}/cognito/app-client-id"
 }
+
+data "aws_ssm_parameter" "cognito_web_client_id" {
+  name = "/${local.stage}/${local.project}/cognito/web-client-id"
+}

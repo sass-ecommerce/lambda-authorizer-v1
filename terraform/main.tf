@@ -6,6 +6,7 @@ module "authorizer" {
   stage                 = local.stage
   cognito_user_pool_id  = data.aws_ssm_parameter.cognito_user_pool_id.value
   cognito_app_client_id = data.aws_ssm_parameter.cognito_app_client_id.value
+  cognito_web_client_id = data.aws_ssm_parameter.cognito_web_client_id.value
   tags                  = local.tags
 }
 
