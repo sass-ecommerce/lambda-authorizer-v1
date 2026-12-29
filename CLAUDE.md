@@ -16,7 +16,7 @@ Lambda authorizer (tipo TOKEN) compartido por las APIs REST de las Lambdas (`lam
 - **Contexto solo con string/number/boolean**: API Gateway rechaza `null`, objetos y arrays. Los opcionales (`userId`, `tenantId`) van como `''`.
 - El mensaje de error debe ser exactamente `Unauthorized` (cualquier otro produce 500).
 - Solo autentica. Si una ruta exige tienda (`tenantId`), lo decide la Lambda de negocio.
-- `userId` y `tenantId` salen de los claims `id` y `tenantId` que agrega el trigger pre-token (`lambda-users-products-v1`). Son confiables porque el app client de Cognito no permite que el usuario escriba `custom:id` ni `custom:tenantId` (`write_attributes` en `ctv-infraestructura-aws`).
+- `userId` y `tenantId` salen de los claims `id` y `tenantId` que agrega el trigger pre-token (`lambda-cognito-triggers-v1`). Son confiables porque el app client de Cognito no permite que el usuario escriba `custom:id` ni `custom:tenantId` (`write_attributes` en `ctv-infraestructura-aws`).
 - Nunca registrar el token.
 
 ## Comandos
